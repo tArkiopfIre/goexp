@@ -1,0 +1,48 @@
+package blogposts
+
+import (
+    "testing"
+    "testing/fstest"
+    "reflect"
+
+)
+
+func TestNewBlogPosts(t *testing.T) {
+
+    	const (
+		firstBody = `Title: Post 1
+Description: Description 1
+Tags: tdd, go
+---
+Hello
+World`
+		secondBody = `Title: Post 2
+Description: Description 2
+Tags: rust, borrow-checker
+---
+B
+L
+M`
+	)
+    fs := fstest.MapFS{
+        "hello world.md":{Data: []byte("Title: Post 1")},
+        "helo-world2.md":{Data: []byte("Title: Post 2")},
+    }
+    posts, _:= NewPostsFromFS(fs)
+
+    assertPost(t, posts[0], Post {
+        Title: "Post 1",
+        Description: "Description 1",
+        Tags: []string{"tdd","go"},
+        Body: `Hello World`,
+    })
+
+
+}
+
+func assertPost(t *testing.T,got Post,want Post){
+    t.Helper()
+    if !reflect.DeepEqual(got,want) {
+        t.Errorf("got %+v,want %+v",got,want)
+    }
+}
